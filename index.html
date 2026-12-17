@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>اصنع لعبتك 😎</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19; --card: #131b2e; --border: #1f2b47; --text: #e2e8f0; --muted: #94a3b8;
+      --cyan: #06b6d4; --purple: #8b5cf6; --green: #10b981; --amber: #f59e0b; --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: radial-gradient(circle at top right, #17203a 0%, var(--bg) 55%); color: var(--text); min-height: 100vh; line-height: 1.6; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; background: rgba(19,27,46,.9); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 20px; backdrop-filter: blur(8px); }
+    .brand { font-size: 1.5rem; font-weight: 900; background: linear-gradient(90deg, var(--cyan), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; user-select: none; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button, .btn { border: none; border-radius: 10px; padding: 9px 16px; font-weight: 700; cursor: pointer; transition: .2s ease; font-size: .95rem; }
+    .btn-primary { background: linear-gradient(90deg, var(--cyan), var(--purple)); color: #fff; }
+    .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn-success { background: var(--green); color: #052e16; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-warning { background: var(--amber); color: #1f2937; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 10px 20px; border-radius: 12px; font-weight: 700; }
+    .tab-btn.active { color: #fff; border-color: var(--cyan); background: linear-gradient(90deg, rgba(6,182,212,.18), rgba(139,92,246,.18)); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .hero { text-align: center; padding: 28px 18px; background: linear-gradient(135deg, rgba(6,182,212,.1), rgba(139,92,246,.12)); border: 1px solid var(--border); border-radius: 18px; margin-bottom: 20px; }
+    .hero h1 { font-size: 1.9rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); margin-bottom: 14px; }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .game-card { background: #0f1629; border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; transition: .2s; }
+    .game-card:hover { border-color: var(--purple); transform: translateY(-2px); }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; width: fit-content; }
+    .badge-normal { background: rgba(16,185,129,.15); color: var(--green); }
+    .badge-pro { background: rgba(139,92,246,.2); color: #c4b5fd; }
+    .badge-pending { background: rgba(245,158,11,.2); color: var(--amber); }
+    .badge-report { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 700; margin-bottom: 6px; font-size: .92rem; }
+    input, textarea, select { width: 100%; background: #0b1020; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: .95rem; outline: none; }
+    input:focus, textarea:focus, select:focus { border-color: var(--cyan); }
+    textarea { min-height: 120px; resize: vertical; }
+    .code-editor { font-family: monospace; direction: ltr; text-align: left; min-height: 190px; }
+    .mode-switch { display: flex; gap: 10px; margin-bottom: 16px; }
+    .preview-box { border: 1px dashed var(--cyan); border-radius: 12px; padding: 14px; background: #0b1020; margin-top: 10px; text-align: center; }
+    .char-preview { width: 64px; height: 64px; border-radius: 50%; margin: 8px auto; display: flex; align-items: center; justify-content: center; font-size: 2rem; border: 2px solid #fff; }
+    iframe.sandbox-frame { width: 100%; height: 440px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; border: 1px solid var(--cyan); padding: 10px 20px; border-radius: 10px; display: none; z-index: 9999; font-weight: 700; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 900; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto; padding: 20px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .user-pill { display: inline-flex; align-items: center; gap: 8px; background: #0f1629; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: .85rem; }
+    footer { text-align: center; color: var(--muted); padding: 24px 0 12px; font-size: .9rem; }
+  .run-bar{display:flex;gap:8px;margin-bottom:10px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand" id="brandLogo">اصنع لعبتك 😎</div>
+      <div class="nav-actions">
+        <span id="userInfo" class="user-pill" style="display:none;"></span>
+        <button class="btn-outline" id="loginBtn">تسجيل الدخول بـ Google</button>
+        <button class="btn-outline" id="logoutBtn" style="display:none;">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <div class="hero">
+      <h1>مرحباً بك في منصة اصنع لعبتك 😎</h1>
+      <p>العب الألعاب المعتمدة أو ابعت لعبتك للمراجعة والنشر لكل المستخدمين.</p>
+      <button class="btn-primary" id="heroSendBtn">إرسال اللعبة</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="gamesSection">🎮 الألعاب المعتمدة</button>
+      <button class="tab-btn" data-tab="submitSection">🚀 إرسال اللعبة</button>
+      <button class="tab-btn" data-tab="adminSection" id="adminTabBtn" style="display:none;">🛡️ لوحة الإدارة</button>
+    </div>
+
+    <section id="gamesSection" class="section active">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <h2>الألعاب المعتمدة</h2>
+          <button class="btn-outline" id="refreshGamesBtn">تحديث القائمة</button>
+        </div>
+        <div id="gamesContainer" class="games-grid">
+          <p style="color:var(--muted);">جاري تحميل الألعاب المعتمدة...</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="submitSection" class="section">
+      <div class="card">
+        <h2 style="margin-bottom:12px;">إرسال اللعبة</h2>
+        <p style="color:var(--muted); margin-bottom:16px; font-size:.9rem;">
+          أي لعبة بتتبعت بتوصل للمراجعة الأول، وبعد الموافقة بتظهر فوراً في قسم الألعاب المعتمدة.
+        </p>
+
+        <div class="mode-switch">
+          <button type="button" class="tab-btn active" id="modeNormalBtn">الوضع العادي</button>
+          <button type="button" class="tab-btn" id="modeProBtn">الوضع الاحترافي (Pro)</button>
+        </div>
+
+        <form id="gameForm">
+          <div class="form-group">
+            <label for="gameTitle">اسم اللعبة</label>
+            <input id="gameTitle" type="text" maxlength="60" placeholder="مثلاً: مغامرة النيون" required />
+          </div>
+          <div class="form-group">
+            <label for="gameDesc">وصف مختصر للعبة</label>
+            <textarea id="gameDesc" maxlength="400" placeholder="اشرح فكرة اللعبة وطريقة اللعب..." required></textarea>
+          </div>
+
+          <div id="normalFields">
+            <div class="form-group">
+              <label for="gameGenre">نوع اللعبة</label>
+              <select id="gameGenre">
+                <option value="مغامرة">مغامرة</option>
+                <option value="أكشن">أكشن</option>
+                <option value="ألغاز">ألغاز</option>
+                <option value="سباق">سباق</option>
+                <option value="كوميديا">كوميديا</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="charEmoji">شكل الشخصية (إيموجي)</label>
+              <select id="charEmoji">
+                <option value="😎">😎 بطل كول</option>
+                <option value="🥷">🥷 نينجا</option>
+                <option value="🤖">🤖 روبوت</option>
+                <option value="🚀">🚀 رائد فضاء</option>
+                <option value="🐉">🐉 تنين</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="charColor">لون الشخصية</label>
+              <input id="charColor" type="color" value="#06b6d4" style="height:44px; padding:4px;" />
+            </div>
+            <div class="form-group"><label for="gameDiff">الصعوبة</label><select id="gameDiff"><option value="1">سهل</option><option value="2" selected>متوسط</option><option value="3">صعب</option></select></div>
+            <div class="form-group"><label for="collectEmoji">الشيء اللي تجمعه</label><select id="collectEmoji"><option value="⭐">⭐</option><option value="🍎">🍎</option><option value="💎">💎</option><option value="🪙">🪙</option><option value="🍕">🍕</option></select></div>
+            <div class="form-group"><label for="enemyEmoji">العدو / الخطر</label><select id="enemyEmoji"><option value="💣">💣</option><option value="👾">👾</option><option value="🌵">🌵</option><option value="🦂">🦂</option><option value="🔥">🔥</option></select></div>
+            <div class="form-group"><label for="bgColor">لون الخلفية</label><input id="bgColor" type="color" value="#0b0f19" style="height:44px; padding:4px;" /></div>
+            <div class="preview-box">
+              <div style="font-size:.85rem; color:var(--muted);">معاينة الشخصية</div>
+              <div id="charPreview" class="char-preview" style="background:#06b6d4;">😎</div>
+            </div>
+            <button type="button" class="btn-success" id="playNormalBtn" style="margin-top:12px;">🎮 جرّب لعبتك</button>
+          </div>
+
+          <div id="proFields" style="display:none;">
+            <div class="form-group">
+              <label for="codeLang">لغة الكود</label>
+              <select id="codeLang">
+                <option value="HTML/CSS/JS">HTML / CSS / JS</option>
+                <option value="Python">Python</option>
+                <option value="C">C</option>
+                <option value="C++">C++</option>
+                <option value="C#">C#</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="gameCode">كود اللعبة</label>
+              <textarea id="gameCode" class="code-editor" maxlength="20000" placeholder="اكتب كود اللعبة هنا..."></textarea>
+            </div>
+            <button type="button" class="btn-outline" id="previewCodeBtn" style="margin-bottom:14px;">▶ معاينة وتشغيل الكود</button>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button type="submit" class="btn-primary" id="submitGameBtn">إرسال اللعبة</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="adminSection" class="section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <h2>لوحة الإدارة (مراجعة الألعاب)</h2>
+          <button class="btn-outline" id="refreshAdminBtn">تحديث الطلبات</button>
+        </div>
+        <div id="adminGamesContainer" class="games-grid"></div>
+      </div>
+    </section>
+
+    <footer>جميع الحقوق محفوظة © اصنع لعبتك 😎</footer>
+  </div>
+
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">معاينة اللعبة</h3>
+        <button class="btn-outline" id="closeModalBtn">إغلاق</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, getDocs, getDoc, query, where, doc, setDoc,
+      updateDoc, deleteDoc, writeBatch, serverTimestamp, orderBy, limit
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDKeNgLcKq4Y5oRNYQvrjT779yYLtlq1PI",
+      authDomain: "make-play-44a10.firebaseapp.com",
+      projectId: "make-play-44a10",
+      storageBucket: "make-play-44a10.firebasestorage.app",
+      messagingSenderId: "877831410615",
+      appId: "1:877831410615:web:105422b2dfef1077e88e32",
+      measurementId: "G-EKBNS4ZSVL"
+    };
+
+    // ضع هنا Site Key الخاص بـ reCAPTCHA v3 بعد تفعيل App Check من Firebase Console
+    const RECAPTCHA_SITE_KEY = "";
+
+    const COOLDOWN_MS = 30000;
+
+    const app = initializeApp(firebaseConfig);
+    if (RECAPTCHA_SITE_KEY) {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),
+        isTokenAutoRefreshEnabled: true
+      });
+    }
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let currentMode = "normal";
+    let isAdmin = false; // للواجهة فقط — الحماية الحقيقية في firestore.rules
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { t.style.display = "none"; }, 3000);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tabs .tab-btn").forEach(b => b.classList.remove("active"));
+      $(tabId)?.classList.add("active");
+      document.querySelector(`.tabs .tab-btn[data-tab="${tabId}"]`)?.classList.add("active");
+    }
+
+    document.querySelectorAll(".tabs .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        if (tab === "adminSection") {
+          if (!isAdmin) return showToast("غير مصرح لك بفتح لوحة الإدارة");
+          loadAdminGames();
+        }
+        switchTab(tab);
+      });
+    });
+
+    $("heroSendBtn").addEventListener("click", () => switchTab("submitSection"));
+
+    // Mode switch
+    $("modeNormalBtn").addEventListener("click", () => {
+      currentMode = "normal";
+      $("modeNormalBtn").classList.add("active");
+      $("modeProBtn").classList.remove("active");
+      $("normalFields").style.display = "block";
+      $("proFields").style.display = "none";
+    });
+    $("modeProBtn").addEventListener("click", () => {
+      currentMode = "pro";
+      $("modeProBtn").classList.add("active");
+      $("modeNormalBtn").classList.remove("active");
+      $("normalFields").style.display = "none";
+      $("proFields").style.display = "block";
+    });
+
+    function updateCharPreview() {
+      $("charPreview").textContent = $("charEmoji").value;
+      $("charPreview").style.background = $("charColor").value;
+    }
+    $("charEmoji").addEventListener("change", updateCharPreview);
+    $("charColor").addEventListener("input", updateCharPreview);
+
+    // ===== تشغيل آمن للألعاب =====
+    const CHARS = ["😎","🥷","🤖","🚀","🐉"], COLL = ["⭐","🍎","💎","🪙","🍕"], ENEM = ["💣","👾","🌵","🦂","🔥"];
+    const GMAP = { "مغامرة":"adv", "أكشن":"act", "ألغاز":"puz", "سباق":"race", "كوميديا":"com" };
+    const pick = (v, l) => l.includes(v) ? v : l[0];
+    const hex = (v, d) => /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : d;
+    const jsonForHtml = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
+    const SC = (t) => "<scr" + "ipt" + t + "</scr" + "ipt>";
+
+    const CSP_BASE = "default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; form-action 'none'; base-uri 'none'; ";
+    const CSP_JS = CSP_BASE + "script-src 'unsafe-inline'; connect-src 'none'";
+    const CSP_PY = CSP_BASE + "script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net";
+
+    const GAME_JS = String.raw`
+const C=JSON.parse(document.getElementById("c").textContent),G=C.g,D=C.d;
+const cv=document.getElementById("v"),x=cv.getContext("2d"),W=320,H=420,S=document.getElementById("s"),LN=[60,160,260],K={};
+let px,lane,lives,sc,items,bul,tm,over;
+function reset(){px=W/2;lane=1;lives=3;sc=0;items=[];bul=[];tm=0;over=0}
+function spawn(){items.push({x:G=="race"?LN[Math.random()*3|0]:20+Math.random()*(W-40),y:-20,bad:G=="act"||Math.random()<.4,v:(1.5+D*.7+Math.random())*(G=="race"?1.5:1)})}
+function txt(t,X,Y,f){x.font=f+"px sans-serif";x.textAlign="center";x.fillText(t,X,Y)}
+function loop(){
+ x.fillStyle=C.bg;x.fillRect(0,0,W,H);x.fillStyle="#fff";
+ if(over){txt(C.t,W/2,H/2-50,18);txt("انتهت اللعبة",W/2,H/2-10,26);txt("النتيجة: "+sc,W/2,H/2+25,20);txt("اضغط للعب مجدداً",W/2,H/2+60,16);requestAnimationFrame(loop);return}
+ tm++;
+ if(tm%Math.max(16,70-D*14)==0)spawn();
+ if(G=="race"){px+=(LN[lane]-px)*.3;if(tm%40==0)sc++}
+ else if(G!="com"){if(K.ArrowLeft)px-=5;if(K.ArrowRight)px+=5;px=Math.max(20,Math.min(W-20,px))}
+ if(G=="act"&&tm%14==0)bul.push({x:px,y:H-50});
+ bul.forEach(b=>b.y-=7);bul=bul.filter(b=>b.y>-10);
+ items.forEach(i=>{i.y+=i.v;
+  if(G=="act")bul.forEach(b=>{if(!i.dead&&Math.abs(b.x-i.x)<20&&Math.abs(b.y-i.y)<20){i.dead=1;b.y=-99;sc++}});
+  else if(G!="com"&&Math.abs(i.x-px)<26&&Math.abs(i.y-(H-35))<28){i.dead=1;if(i.bad)lives--;else sc++}
+  if(i.y>H+10&&!i.dead){i.dead=1;if(G=="act"||(G=="com"&&!i.bad))lives--}
+ });
+ items=items.filter(i=>!i.dead);
+ items.forEach(i=>txt(i.bad?C.ne:C.ce,i.x,i.y,30));
+ x.fillStyle=C.col;bul.forEach(b=>x.fillRect(b.x-2,b.y,4,12));
+ if(G=="com")txt(C.e,W/2,H-15,40);
+ else{x.beginPath();x.arc(px,H-35,22,0,7);x.fill();x.fillStyle="#fff";txt(C.e,px,H-26,28)}
+ x.fillStyle="#fff";txt("❤️".repeat(Math.max(lives,0))+"   ⭐ "+sc,W/2,24,18);
+ if(lives<=0)over=1;
+ requestAnimationFrame(loop)}
+addEventListener("keydown",e=>{K[e.key]=1;if(over&&(e.key==" "||e.key=="Enter"))reset();
+ if(G=="race"){if(e.key=="ArrowLeft")lane=Math.max(0,lane-1);if(e.key=="ArrowRight")lane=Math.min(2,lane+1)}
+ if(e.key.startsWith("Arrow")||e.key==" ")e.preventDefault()});
+addEventListener("keyup",e=>{K[e.key]=0});
+function P(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+cv.addEventListener("pointerdown",e=>{const[X,Y]=P(e);if(over){reset();return}
+ if(G=="race")lane=X<W/2?Math.max(0,lane-1):Math.min(2,lane+1);
+ else if(G=="com")items.forEach(i=>{if(!i.dead&&Math.abs(i.x-X)<30&&Math.abs(i.y-Y)<30){i.dead=1;if(i.bad)lives--;else sc++}});
+ else px=X});
+cv.addEventListener("pointermove",e=>{if(e.buttons&&G!="race"&&G!="com")px=P(e)[0]});
+function mem(){cv.style.display="none";const m=document.getElementById("m");m.style.display="grid";
+ const n=3+D,pool=[C.e,C.ce,C.ne,"🎈","🌟","🍉"].slice(0,n);
+ let deck=pool.concat(pool).sort(()=>Math.random()-.5),o=[],ok=0,mv=0,lock=0;
+ deck.forEach(v=>{const b=document.createElement("button");b.textContent="❓";
+  b.style.cssText="font-size:30px;padding:14px 0;border:0;border-radius:10px;background:"+C.col;
+  b.onclick=()=>{if(lock||b.textContent!="❓")return;b.textContent=v;o.push(b);
+   if(o.length==2){mv++;lock=1;setTimeout(()=>{if(o[0].textContent==o[1].textContent){ok++;o.forEach(z=>z.style.opacity=.4)}else o.forEach(z=>z.textContent="❓");
+    o=[];lock=0;S.textContent="الحركات: "+mv+(ok==n?" — فزت! 🎉":"")},600)}};
+  m.appendChild(b)});
+ S.textContent="طابق كل الأزواج"}
+if(G=="puz")mem();else{reset();loop()}
+`;
+
+    const PY_JS = String.raw`
+const code=JSON.parse(document.getElementById("c").textContent),o=document.getElementById("o"),i=document.getElementById("i");let py;
+document.getElementById("r").onclick=async()=>{o.textContent="جاري تحميل بايثون...";
+ try{py=py||await loadPyodide();const NL=String.fromCharCode(10),L=i.value.split(NL);let out="";
+  const w=s=>{out+=s+NL;o.textContent=out};
+  py.setStdin({stdin:()=>L.length?L.shift():undefined});py.setStdout({batched:w});py.setStderr({batched:w});
+  o.textContent="";await py.runPythonAsync(code)}catch(e){o.textContent+=String(e)}};
+`;
+
+    function normalPage(g) {
+      const cfg = {
+        t: String(g.title || "").slice(0, 60), e: pick(g.charEmoji, CHARS), ce: pick(g.collectEmoji, COLL), ne: pick(g.enemyEmoji, ENEM),
+        col: hex(g.charColor, "#06b6d4"), bg: hex(g.bgColor, "#0b0f19"), d: [1,2,3].includes(+g.difficulty) ? +g.difficulty : 2, g: GMAP[g.genre] || "adv"
+      };
+      return '<body style="margin:0;background:#000;color:#fff;font-family:sans-serif;text-align:center;touch-action:none;user-select:none">' +
+        '<canvas id="v" width="320" height="420" style="max-width:100%;max-height:100vh"></canvas>' +
+        '<div id="m" style="display:none;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px"></div><div id="s" style="padding:6px"></div>' +
+        SC(' id="c" type="application/json">' + jsonForHtml(cfg)) + SC(">" + GAME_JS) + '</body>';
+    }
+
+    function pyPage(code) {
+      return '<body style="margin:8px;font-family:monospace"><canvas id="cv" width="320" height="200" style="background:#111;max-width:100%"></canvas>' +
+        '<pre id="o" style="white-space:pre-wrap;min-height:60px;background:#f4f4f4;padding:6px"></pre>' +
+        '<textarea id="i" placeholder="مدخلات input() — سطر لكل مدخل" style="width:100%;height:50px"></textarea>' +
+        '<button id="r" style="padding:8px 16px">▶ شغّل بايثون</button>' +
+        SC(' id="c" type="application/json">' + jsonForHtml(String(code))) +
+        SC(' src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js">') + SC(">" + PY_JS) + '</body>';
+    }
+
+    const frameHTML = (csp, body) => '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="' + csp + '"></head>' + body + '</html>';
+
+    function makeFrame(csp, body) {
+      const f = document.createElement("iframe");
+      f.className = "sandbox-frame";
+      f.setAttribute("sandbox", "allow-scripts"); // بدون same-origin / popups / top-navigation / forms
+      f.setAttribute("referrerpolicy", "no-referrer");
+      f.setAttribute("allow", "");
+      f.setAttribute("csp", csp);
+      f.srcdoc = frameHTML(csp, body);
+      f.addEventListener("load", () => f.focus());
+      return f;
+    }
+
+    const mkBtn = (t, c) => { const b = document.createElement("button"); b.type = "button"; b.className = c; b.textContent = t; return b; };
+
+    function openGameModal(game) {
+      $("modalTitle").textContent = game.title || "معاينة اللعبة";
+      const body = $("modalBody");
+      body.innerHTML = "";
+      const desc = document.createElement("p");
+      desc.textContent = game.description || "";
+      desc.style.cssText = "margin-bottom:12px;color:var(--muted);";
+      body.appendChild(desc);
+
+      let csp = "", page = "", auto = false;
+      if (game.mode === "pro") {
+        if (!game.code) { /* لا كود */ }
+        else if (game.codeLang === "HTML/CSS/JS") { csp = CSP_JS; page = "<body>" + game.code + "</body>"; }
+        else if (game.codeLang === "Python") { csp = CSP_PY; page = pyPage(game.code); }
+        else {
+          const note = document.createElement("p");
+          note.textContent = "⚠️ تشغيل " + (game.codeLang || "هذه اللغة") + " غير متاح داخل المتصفح (يحتاج خادم مترجم)، فيظهر الكود فقط.";
+          note.style.cssText = "color:var(--amber);margin-bottom:8px;";
+          const pre = document.createElement("pre");
+          pre.style.cssText = "background:#0b1020;padding:12px;border-radius:10px;overflow-x:auto;direction:ltr;text-align:left;";
+          pre.textContent = game.code;
+          body.append(note, pre);
+        }
+      } else { csp = CSP_JS; page = normalPage(game); auto = true; }
+
+      if (page) {
+        const holder = document.createElement("div"), bar = document.createElement("div");
+        bar.className = "run-bar";
+        const run = mkBtn("▶ تشغيل", "btn-success"), stop = mkBtn("⏹ إيقاف", "btn-danger");
+        run.addEventListener("click", () => holder.replaceChildren(makeFrame(csp, page)));
+        stop.addEventListener("click", () => holder.replaceChildren());
+        bar.append(run, stop);
+        body.append(bar, holder);
+        if (auto) run.click();
+      }
+      $("previewModal").classList.add("open");
+    }
+
+    function closeModal() {
+      $("previewModal").classList.remove("open");
+      $("modalBody").innerHTML = ""; // يدمّر الـ iframe ويوقف أي كود شغال
+    }
+    $("closeModalBtn").addEventListener("click", closeModal);
+    $("previewModal").addEventListener("click", (e) => { if (e.target.id === "previewModal") closeModal(); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+    // ===== أكواد البداية للوضع الاحترافي =====
+    const HTML_ST = '<canvas id="c" width="300" height="200" style="background:#222"></canvas>\n' + SC('>\nconst c=document.getElementById("c"),x=c.getContext("2d");let s=0,t={x:100,y:80};\n' +
+      'c.onclick=e=>{const r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;if(Math.hypot(mx-t.x,my-t.y)<25)s++;t={x:30+Math.random()*240,y:30+Math.random()*140}};\n' +
+      'setInterval(()=>{x.clearRect(0,0,300,200);x.font="40px serif";x.fillText("🎯",t.x-20,t.y+14);x.font="16px sans-serif";x.fillStyle="#fff";x.fillText("النقاط: "+s,10,20)},50);\n');
+    const PY_ST = 'import random\nn = random.randint(1, 10)\ng = int(input("خمّن رقم من 1 إلى 10: "))\nprint("برافو! 🎉" if g == n else f"غلط، الرقم كان {n}")\n';
+    const STARTERS = { "HTML/CSS/JS": HTML_ST, "Python": PY_ST };
+    const fillStarter = () => { const t = $("gameCode"); if (!t.value.trim() || Object.values(STARTERS).includes(t.value)) t.value = STARTERS[$("codeLang").value] || ""; };
+    $("codeLang").addEventListener("change", fillStarter);
+    $("modeProBtn").addEventListener("click", fillStarter);
+
+    function normalCfg() {
+      return {
+        title: $("gameTitle").value.trim() || "لعبتي", description: $("gameDesc").value.trim(), mode: "normal", genre: $("gameGenre").value,
+        charEmoji: $("charEmoji").value, charColor: $("charColor").value, collectEmoji: $("collectEmoji").value,
+        enemyEmoji: $("enemyEmoji").value, bgColor: $("bgColor").value, difficulty: $("gameDiff").value
+      };
+    }
+    $("playNormalBtn").addEventListener("click", () => openGameModal(normalCfg()));
+
+    $("previewCodeBtn").addEventListener("click", () => {
+      const code = $("gameCode").value.trim();
+      if (!code) return showToast("اكتب كود اللعبة الأول للمعاينة");
+      openGameModal({
+        title: $("gameTitle").value.trim() || "معاينة الكود",
+        description: "معاينة معزولة للكود — اضغط ▶ تشغيل.",
+        mode: "pro", codeLang: $("codeLang").value, code
+      });
+    });
+
+    // ===== Auth =====
+    $("loginBtn").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+        showToast("تم تسجيل الدخول بنجاح");
+      } catch (err) {
+        showToast("تعذّر تسجيل الدخول: " + (err.code || "حاول مرة أخرى"));
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      showToast("تم تسجيل الخروج");
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      isAdmin = false;
+      $("adminTabBtn").style.display = "none";
+      $("adminGamesContainer").innerHTML = "";
+
+      if (user) {
+        $("loginBtn").style.display = "none";
+        $("logoutBtn").style.display = "inline-block";
+        $("userInfo").style.display = "inline-flex";
+        $("userInfo").textContent = user.displayName || user.email;
+
+        // هل المستخدم مشرف؟ (مستند admins/{uid} بيتضاف يدوياً من Console)
+        try {
+          const snap = await getDoc(doc(db, "admins", user.uid));
+          if (snap.exists() && currentUser && currentUser.uid === user.uid) {
+            isAdmin = true;
+            $("adminTabBtn").style.display = "inline-block";
+          }
+        } catch (_) { /* مش مشرف */ }
+      } else {
+        $("loginBtn").style.display = "inline-block";
+        $("logoutBtn").style.display = "none";
+        $("userInfo").style.display = "none";
+        if ($("adminSection").classList.contains("active")) switchTab("gamesSection");
+      }
+    });
+
+    // ===== الألعاب المعتمدة =====
+    function mutedP(text, color) {
+      const p = document.createElement("p");
+      p.style.color = color || "var(--muted)";
+      p.textContent = text;
+      return p;
+    }
+
+    async function reportGame(gameId) {
+      if (!currentUser) return showToast("سجّل الدخول عشان تبلّغ عن لعبة");
+      try {
+        await setDoc(doc(db, "reports", `${gameId}_${currentUser.uid}`), {
+          gameId,
+          reporterUid: currentUser.uid,
+          createdAt: serverTimestamp()
+        });
+        showToast("تم إرسال البلاغ، شكراً لك");
+      } catch (_) {
+        showToast("أنت بلّغت عن اللعبة دي قبل كده");
+      }
+    }
+
+    async function loadApprovedGames() {
+      const container = $("gamesContainer");
+      container.replaceChildren(mutedP("جاري تحميل الألعاب المعتمدة..."));
+
+      try {
+        const snap = await getDocs(query(collection(db, "games"), where("status", "==", "approved"), limit(60)));
+        container.replaceChildren();
+
+        if (snap.empty) {
+          container.appendChild(mutedP("لا توجد ألعاب معتمدة حالياً. كن أول من يرسل لعبة!"));
+          return;
+        }
+
+        snap.forEach(docSnap => {
+          const game = docSnap.data();
+          const card = document.createElement("div");
+          card.className = "game-card";
+
+          const badge = document.createElement("span");
+          badge.className = `badge ${game.mode === "pro" ? "badge-pro" : "badge-normal"}`;
+          badge.textContent = game.mode === "pro" ? `Pro • ${game.codeLang || "كود"}` : (game.genre || "الوضع العادي");
+
+          const title = document.createElement("h3");
+          title.textContent = game.title || "بدون اسم";
+
+          const desc = document.createElement("p");
+          desc.style.cssText = "color:var(--muted);font-size:.9rem;";
+          desc.textContent = game.description || "";
+
+          const author = document.createElement("div");
+          author.style.cssText = "font-size:.8rem;color:var(--cyan);";
+          author.textContent = `بواسطة: ${game.authorName || "مستخدم"}`;
+
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+
+          const playBtn = document.createElement("button");
+          playBtn.className = "btn-primary";
+          playBtn.textContent = "تشغيل / معاينة";
+          playBtn.addEventListener("click", () => openGameModal(game));
+
+          const reportBtn = document.createElement("button");
+          reportBtn.className = "btn-outline";
+          reportBtn.textContent = "🚩 إبلاغ";
+          reportBtn.addEventListener("click", () => reportGame(docSnap.id));
+
+          row.append(playBtn, reportBtn);
+          card.append(badge, title, desc, author, row);
+          container.appendChild(card);
+        });
+      } catch (_) {
+        container.replaceChildren(mutedP("حدث خطأ أثناء تحميل الألعاب.", "var(--red)"));
+      }
+    }
+    $("refreshGamesBtn").addEventListener("click", loadApprovedGames);
+
+    // ===== إرسال لعبة =====
+    // الـ rate limit الحقيقي بيتفرض من firestore.rules؛ هنا بس رسالة ودية للمستخدم
+    async function secondsToWait() {
+      try {
+        const snap = await getDoc(doc(db, "rateLimits", currentUser.uid));
+        if (!snap.exists()) return 0;
+        const last = snap.data().lastSubmit?.toMillis?.() || 0;
+        const diff = Date.now() - last;
+        return diff < COOLDOWN_MS ? Math.ceil((COOLDOWN_MS - diff) / 1000) : 0;
+      } catch (_) { return 0; }
+    }
+
+    $("gameForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      if (!currentUser) return showToast("من فضلك سجّل الدخول بحساب Google أولاً لإرسال اللعبة");
+
+      const waitSec = await secondsToWait();
+      if (waitSec > 0) return showToast(`استنى ${waitSec} ثانية قبل إرسال لعبة جديدة`);
+
+      const title = $("gameTitle").value.trim().slice(0, 60);
+      const description = $("gameDesc").value.trim().slice(0, 400);
+      if (!title || !description) return showToast("اكتب اسم اللعبة ووصفها");
+
+      const payload = {
+        title,
+        description,
+        mode: currentMode,
+        status: "pending",
+        authorName: (currentUser.displayName || "لاعب").slice(0, 50),
+        authorUid: currentUser.uid,
+        createdAt: serverTimestamp()
+      };
+
+      if (currentMode === "normal") {
+        payload.genre = $("gameGenre").value;
+        payload.charEmoji = $("charEmoji").value;
+        payload.charColor = $("charColor").value;
+        payload.collectEmoji = $("collectEmoji").value;
+        payload.enemyEmoji = $("enemyEmoji").value;
+        payload.bgColor = $("bgColor").value;
+        payload.difficulty = Number($("gameDiff").value);
+      } else {
+        const code = $("gameCode").value.trim().slice(0, 20000);
+        if (!code) return showToast("اكتب كود اللعبة في الوضع الاحترافي");
+        payload.codeLang = $("codeLang").value;
+        payload.code = code;
+      }
+
+      const btn = $("submitGameBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الإرسال...";
+
+      try {
+        const batch = writeBatch(db);
+        batch.set(doc(db, "rateLimits", currentUser.uid), { lastSubmit: serverTimestamp() });
+        batch.set(doc(collection(db, "games")), payload);
+        await batch.commit();
+
+        $("gameForm").reset();
+        updateCharPreview();
+        showToast("تم إرسال اللعبة للمراجعة بنجاح!");
+        switchTab("gamesSection");
+      } catch (_) {
+        showToast("فشل الإرسال. لو لسه باعت لعبة من أقل من 30 ثانية استنى شوية.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "إرسال اللعبة";
+      }
+    });
+
+    // ===== لوحة الإدارة =====
+    async function loadAdminGames() {
+      if (!isAdmin) return;
+      const container = $("adminGamesContainer");
+      container.replaceChildren(mutedP("جاري تحميل الطلبات..."));
+
+      try {
+        const [gamesSnap, reportsSnap] = await Promise.all([
+          getDocs(query(collection(db, "games"), orderBy("createdAt", "desc"), limit(100))),
+          getDocs(query(collection(db, "reports"), limit(500)))
+        ]);
+
+        const reportCounts = {};
+        reportsSnap.forEach(r => {
+          const gid = r.data().gameId;
+          reportCounts[gid] = (reportCounts[gid] || 0) + 1;
+        });
+
+        container.replaceChildren();
+        if (gamesSnap.empty) {
+          container.appendChild(mutedP("لا توجد ألعاب في قاعدة البيانات."));
+          return;
+        }
+
+        gamesSnap.forEach(docSnap => {
+          const game = docSnap.data();
+          const id = docSnap.id;
+
+          const card = document.createElement("div");
+          card.className = "game-card";
+
+          const badges = document.createElement("div");
+          badges.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+          const statusBadge = document.createElement("span");
+          statusBadge.className = `badge ${game.status === "approved" ? "badge-normal" : "badge-pending"}`;
+          statusBadge.textContent = game.status === "approved" ? "معتمدة" : "قيد المراجعة";
+          badges.appendChild(statusBadge);
+          if (reportCounts[id]) {
+            const rb = document.createElement("span");
+            rb.className = "badge badge-report";
+            rb.textContent = `🚩 ${reportCounts[id]} بلاغ`;
+            badges.appendChild(rb);
+          }
+
+          const title = document.createElement("h3");
+          title.textContent = game.title || "بدون اسم";
+
+          const desc = document.createElement("p");
+          desc.style.cssText = "color:var(--muted);font-size:.88rem;";
+          desc.textContent = game.description || "";
+
+          const meta = document.createElement("div");
+          meta.style.cssText = "font-size:.8rem;color:var(--cyan);word-break:break-all;";
+          meta.textContent = `من: ${game.authorName || "غير معروف"} (${game.authorUid || "-"})`;
+
+          const actions = document.createElement("div");
+          actions.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+
+          const viewBtn = document.createElement("button");
+          viewBtn.className = "btn-outline";
+          viewBtn.textContent = "معاينة";
+          viewBtn.addEventListener("click", () => openGameModal(game));
+          actions.appendChild(viewBtn);
+
+          if (game.status !== "approved") {
+            const approveBtn = document.createElement("button");
+            approveBtn.className = "btn-success";
+            approveBtn.textContent = "موافقة";
+            approveBtn.addEventListener("click", async () => {
+              try {
+                await updateDoc(doc(db, "games", id), { status: "approved" });
+                showToast("تمت الموافقة ونشر اللعبة");
+                loadAdminGames();
+                loadApprovedGames();
+              } catch (_) { showToast("فشلت العملية"); }
+            });
+            actions.appendChild(approveBtn);
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-danger";
+          delBtn.textContent = "حذف";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm("متأكد من حذف اللعبة؟")) return;
+            try {
+              await deleteDoc(doc(db, "games", id));
+              showToast("تم حذف اللعبة");
+              loadAdminGames();
+              loadApprovedGames();
+            } catch (_) { showToast("فشلت العملية"); }
+          });
+          actions.appendChild(delBtn);
+
+          card.append(badges, title, desc, meta, actions);
+          container.appendChild(card);
+        });
+      } catch (_) {
+        container.replaceChildren(mutedP("تعذّر تحميل الطلبات.", "var(--red)"));
+      }
+    }
+    $("refreshAdminBtn").addEventListener("click", loadAdminGames);
+
+    loadApprovedGames();
+  </script>
+</body>
+</html>
